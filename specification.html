@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groops ガントチャートシステム 詳細仕様書</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+        
+        body {
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+            line-height: 1.8;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .document {
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 28px;
+            margin-top: 0;
+        }
+        
+        h2 {
+            color: #2980b9;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            margin-top: 40px;
+            font-size: 22px;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            color: #34495e;
+            font-size: 18px;
+            margin-top: 25px;
+            page-break-after: avoid;
+        }
+        
+        h4 {
+            color: #555;
+            font-size: 16px;
+            margin-top: 20px;
+            page-break-after: avoid;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: #c7254e;
+        }
+        
+        pre {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border-left: 4px solid #3498db;
+            page-break-inside: avoid;
+        }
+        
+        .meta-info {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .meta-info p {
+            margin: 5px 0;
+        }
+        
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .important {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .feature-box {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .document {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="document">
+        <div class="no-print" style="text-align: right; margin-bottom: 20px;">
+            <button onclick="window.print()" style="padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">PDF出力 (Ctrl+P)</button>
+        </div>
+        
+        <h1>Groops ガントチャートシステム 詳細仕様書</h1>
+        
+        <div class="meta-info">
+            <p><strong>ドキュメント名:</strong> Groops ガントチャートシステム 詳細仕様書</p>
+            <p><strong>バージョン:</strong> 1.0</p>
+            <p><strong>作成日:</strong> 2026年2月7日</p>
+            <p><strong>目的:</strong> システムの完全な再構築のための包括的仕様定義</p>
+        </div>
+
+        <h2>1. システム概要</h2>
+        
+        <h3>1.1 システム名</h3>
+        <p><strong>Groops</strong> - Web ベースインタラクティブガントチャート管理システム</p>
+        
+        <h3>1.2 目的</h3>
+        <p>プロジェクト管理において、工程（Work Package）とタスクを視覚的に管理し、スケジュールの計画・追跡・調整を行うためのWebアプリケーション。</p>
+        
+        <h3>1.3 主要機能</h3>
+        <ul>
+            <li>工程（Work Package）とタスクの階層的管理</li>
+            <li>ドラッグ&ドロップによる直感的な操作</li>
+            <li>複数の表示単位（日/週/月）とズーム機能</li>
+            <li>多言語対応（日本語/英語）</li>
+            <li>データの永続化（LocalStorage）</li>
+            <li>Excelファイルへのエクスポート（ビジュアルガントチャート形式）</li>
+        </ul>
+
+        <h3>1.4 技術スタック</h3>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>技術</th>
+                <th>バージョン/詳細</th>
+            </tr>
+            <tr>
+                <td>フロントエンド</td>
+                <td>HTML5, CSS3, JavaScript (ES6+)</td>
+                <td>バニラJavaScript（フレームワーク不使用）</td>
+            </tr>
+            <tr>
+                <td>データストレージ</td>
+                <td>LocalStorage API</td>
+                <td>ブラウザ標準API</td>
+            </tr>
+            <tr>
+                <td>Excelエクスポート</td>
+                <td>ExcelJS</td>
+                <td>v4.3.0 (CDN経由)</td>
+            </tr>
+            <tr>
+                <td>ファイル保存</td>
+                <td>FileSaver.js</td>
+                <td>v2.0.5 (CDN経由)</td>
+            </tr>
+        </table>
+
+        <h2>2. データ構造仕様</h2>
+        
+        <h3>2.1 Work Package（工程）データ構造</h3>
+        <pre><code>{
+  id: Number,          // 工程の一意識別子
+  name: String,        // 工程名（編集可能）
+  tasks: Array&lt;Task&gt;   // タスクの配列
+}</code></pre>
+
+        <h3>2.2 Task（タスク）データ構造</h3>
+        <pre><code>{
+  id: Number,          // タスクの一意識別子
+  name: String,        // タスク名（編集可能）
+  startDate: Date,     // 開始日（年、月、日を含む）
+  duration: Number     // 期間（日数）
+}</code></pre>
+
+        <h3>2.3 システム設定データ</h3>
+        <table>
+            <tr>
+                <th>プロパティ</th>
+                <th>型</th>
+                <th>デフォルト値</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>currentDate</td>
+                <td>Date</td>
+                <td>2026年2月1日</td>
+                <td>表示の基準日</td>
+            </tr>
+            <tr>
+                <td>maxWorkPackages</td>
+                <td>Number</td>
+                <td>10</td>
+                <td>工程の最大数</td>
+            </tr>
+            <tr>
+                <td>monthsInView</td>
+                <td>Number</td>
+                <td>12</td>
+                <td>表示する月数</td>
+            </tr>
+            <tr>
+                <td>daysInView</td>
+                <td>Number</td>
+                <td>365</td>
+                <td>表示する日数</td>
+            </tr>
+            <tr>
+                <td>showTasks</td>
+                <td>Boolean</td>
+                <td>true</td>
+                <td>タスク一覧の表示状態</td>
+            </tr>
+            <tr>
+                <td>currentLanguage</td>
+                <td>String</td>
+                <td>'ja'</td>
+                <td>現在の言語（'ja' or 'en'）</td>
+            </tr>
+            <tr>
+                <td>zoomLevel</td>
+                <td>Number</td>
+                <td>100</td>
+                <td>ズームレベル（25-400%）</td>
+            </tr>
+            <tr>
+                <td>unitType</td>
+                <td>String</td>
+                <td>'day'</td>
+                <td>表示単位（'day', 'week', 'month'）</td>
+            </tr>
+            <tr>
+                <td>addTaskMode</td>
+                <td>Boolean</td>
+                <td>false</td>
+                <td>タスク追加モードの状態</td>
+            </tr>
+        </table>
+
+        <h3>2.4 LocalStorageデータ構造</h3>
+        <h4>2.4.1 ガントデータ（キー: 'ganttData'）</h4>
+        <pre><code>[
+  {
+    id: 1,
+    name: "工程名",
+    tasks: [
+      {
+        id: 101,
+        name: "タスク名",
+        startDate: "2026-02-01T00:00:00.000Z",  // ISO 8601形式
+        duration: 5
+      },
+      ...
+    ]
+  },
+  ...
+]</code></pre>
+
+        <h4>2.4.2 言語設定（キー: 'ganttLanguage'）</h4>
+        <pre><code>"ja" または "en"</code></pre>
+
+        <h2>3. 機能詳細仕様</h2>
+
+        <h3>3.1 工程（Work Package）管理機能</h3>
+        
+        <h4>3.1.1 工程の追加</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>「工程を追加」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>制約条件</td>
+                <td>工程数が最大10個未満の場合のみ追加可能</td>
+            </tr>
+            <tr>
+                <td>初期値</td>
+                <td>
+                    - 名前: "新しい工程{ID}"<br>
+                    - ID: 既存の最大ID + 1<br>
+                    - タスク: デフォルトタスク1個（名前: "新しいタスク{ID}", 期間: 7日）
+                </td>
+            </tr>
+            <tr>
+                <td>デフォルトタスク開始日</td>
+                <td>現在表示中の月の1日</td>
+            </tr>
+            <tr>
+                <td>エラーハンドリング</td>
+                <td>最大数超過時にアラート表示（多言語対応）</td>
+            </tr>
+        </table>
+
+        <h4>3.1.2 工程の削除</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>工程ヘッダーの「削除」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>確認ダイアログ</td>
+                <td>なし（即時削除）</td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>工程と配下のすべてのタスクを削除</td>
+            </tr>
+            <tr>
+                <td>データ保存</td>
+                <td>削除後、LocalStorageに自動保存</td>
+            </tr>
+        </table>
+
+        <h4>3.1.3 工程名の編集</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>工程名部分をダブルクリック</td>
+            </tr>
+            <tr>
+                <td>編集UI</td>
+                <td>インライン入力フィールド（input type="text"）</td>
+            </tr>
+            <tr>
+                <td>確定方法</td>
+                <td>
+                    - Enterキー押下<br>
+                    - フィールド外クリック（blur）
+                </td>
+            </tr>
+            <tr>
+                <td>キャンセル方法</td>
+                <td>Escapeキー押下（変更を破棄）</td>
+            </tr>
+            <tr>
+                <td>検証</td>
+                <td>空文字列の場合は変更を保存しない</td>
+            </tr>
+        </table>
+
+        <h4>3.1.4 工程のドラッグ&ドロップ移動</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>ドラッグ可能領域</td>
+                <td>工程ヘッダー全体</td>
+            </tr>
+            <tr>
+                <td>ドロップ可能領域</td>
+                <td>他の工程ヘッダー</td>
+            </tr>
+            <tr>
+                <td>視覚フィードバック</td>
+                <td>
+                    - ドラッグ中: 'dragging-wp'クラス付与（半透明）<br>
+                    - ドロップ可能領域: 'drag-over-wp'クラス付与（背景色変更）
+                </td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>工程の順序を入れ替え（配列要素の移動）</td>
+            </tr>
+            <tr>
+                <td>データ保存</td>
+                <td>ドロップ後、LocalStorageに自動保存</td>
+            </tr>
+        </table>
+
+        <h3>3.2 タスク管理機能</h3>
+
+        <h4>3.2.1 タスクの追加（方法1: ボタン）</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>工程ヘッダーの「+」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>初期値</td>
+                <td>
+                    - 名前: "新しいタスク{ID}"<br>
+                    - ID: 既存の最大タスクID + 1<br>
+                    - 開始日: 現在表示中の月の1日<br>
+                    - 期間: 7日
+                </td>
+            </tr>
+            <tr>
+                <td>追加位置</td>
+                <td>工程の既存タスクの末尾</td>
+            </tr>
+        </table>
+
+        <h4>3.2.2 タスクの追加（方法2: クリック追加モード）</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>モード切替</td>
+                <td>「タスクを追加」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>視覚フィードバック</td>
+                <td>
+                    - ボタンテキスト変更: "タスク追加モード（クリックで追加）"<br>
+                    - ボタン背景色変更: オレンジ色<br>
+                    - パルスアニメーション<br>
+                    - ガントチャートエリアのカーソル: pointer
+                </td>
+            </tr>
+            <tr>
+                <td>タスク作成</td>
+                <td>ガントチャート上の日付列をクリック</td>
+            </tr>
+            <tr>
+                <td>開始日決定</td>
+                <td>クリックした日付の列に対応する日付</td>
+            </tr>
+            <tr>
+                <td>対象工程</td>
+                <td>クリックした行に対応する工程</td>
+            </tr>
+            <tr>
+                <td>初期期間</td>
+                <td>7日</td>
+            </tr>
+            <tr>
+                <td>モード解除</td>
+                <td>再度「タスクを追加」ボタンをクリック</td>
+            </tr>
+        </table>
+
+        <h4>3.2.3 タスクの削除</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>タスク行の「削除」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>確認ダイアログ</td>
+                <td>なし（即時削除）</td>
+            </tr>
+            <tr>
+                <td>制約</td>
+                <td>工程に最低1つのタスクは必須（最後のタスクは削除不可）</td>
+            </tr>
+        </table>
+
+        <h4>3.2.4 タスク名の編集</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>タスク名部分をダブルクリック</td>
+            </tr>
+            <tr>
+                <td>編集UI</td>
+                <td>インライン入力フィールド（input type="text"）</td>
+            </tr>
+            <tr>
+                <td>確定方法</td>
+                <td>Enterキー押下またはフィールド外クリック</td>
+            </tr>
+            <tr>
+                <td>キャンセル方法</td>
+                <td>Escapeキー押下</td>
+            </tr>
+        </table>
+
+        <h4>3.2.5 タスクバーのドラッグ&ドロップ（日付変更）</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>ドラッグ可能領域</td>
+                <td>ガントチャート上のタスクバー</td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>タスクの開始日を変更（期間は保持）</td>
+            </tr>
+            <tr>
+                <td>視覚フィードバック</td>
+                <td>ドラッグ中のタスクバーを半透明表示</td>
+            </tr>
+            <tr>
+                <td>計算方法</td>
+                <td>
+                    1. マウスの移動量（ピクセル）を計算<br>
+                    2. pixelPerDay値で除算して日数に変換<br>
+                    3. 開始日に日数を加算/減算
+                </td>
+            </tr>
+            <tr>
+                <td>データ保存</td>
+                <td>ドロップ後、LocalStorageに自動保存</td>
+            </tr>
+        </table>
+
+        <h4>3.2.6 タスクバーのリサイズ（期間変更）</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>リサイズハンドル</td>
+                <td>タスクバーの左右端（5px幅）</td>
+            </tr>
+            <tr>
+                <td>カーソル表示</td>
+                <td>左右端にマウスオーバー時: ew-resize</td>
+            </tr>
+            <tr>
+                <td>左端ドラッグ</td>
+                <td>開始日と期間の両方を変更（終了日固定）</td>
+            </tr>
+            <tr>
+                <td>右端ドラッグ</td>
+                <td>期間のみを変更（開始日固定）</td>
+            </tr>
+            <tr>
+                <td>最小期間</td>
+                <td>1日</td>
+            </tr>
+            <tr>
+                <td>計算方法</td>
+                <td>マウスの移動ピクセルをpixelPerDayで除算して日数に換算</td>
+            </tr>
+        </table>
+
+        <h4>3.2.7 タスクの工程間移動（ドラッグ&ドロップ）</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>ドラッグ可能領域</td>
+                <td>タスクリスト内のタスク行</td>
+            </tr>
+            <tr>
+                <td>ドロップ可能領域</td>
+                <td>
+                    - 同一工程内の他のタスク行（順序変更）<br>
+                    - 他の工程ヘッダー（工程間移動）
+                </td>
+            </tr>
+            <tr>
+                <td>同一工程内の動作</td>
+                <td>タスクの順序を入れ替え</td>
+            </tr>
+            <tr>
+                <td>工程間移動の動作</td>
+                <td>タスクを元の工程から削除し、対象工程の末尾に追加</td>
+            </tr>
+            <tr>
+                <td>視覚フィードバック</td>
+                <td>
+                    - ドラッグ中: 'dragging-task'クラス<br>
+                    - ドロップ可能領域: 'drag-over-task' / 'drag-over-wp'クラス
+                </td>
+            </tr>
+        </table>
+
+        <h3>3.3 表示機能</h3>
+
+        <h4>3.3.1 表示単位切替</h4>
+        <table>
+            <tr>
+                <th>単位</th>
+                <th>表示内容</th>
+                <th>1単位の日数</th>
+                <th>ピクセル計算</th>
+            </tr>
+            <tr>
+                <td>日（day）</td>
+                <td>
+                    - 上段: 月（例: "2月"）月初のみ表示<br>
+                    - 下段: 日（1-31）
+                </td>
+                <td>1日</td>
+                <td>30px × (zoomLevel/100)</td>
+            </tr>
+            <tr>
+                <td>週（week）</td>
+                <td>
+                    - 上段: 月<br>
+                    - 下段: 週番号（例: "W1", "W2"）
+                </td>
+                <td>7日</td>
+                <td>(30px × (zoomLevel/100)) / 7</td>
+            </tr>
+            <tr>
+                <td>月（month）</td>
+                <td>
+                    - 上段: 年（年が変わるときのみ）<br>
+                    - 下段: 月（例: "1月", "2月"）
+                </td>
+                <td>30日</td>
+                <td>(30px × (zoomLevel/100)) / 30</td>
+            </tr>
+        </table>
+
+        <h4>3.3.2 ズーム機能</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>ズーム範囲</td>
+                <td>25% ～ 400%</td>
+            </tr>
+            <tr>
+                <td>増減幅</td>
+                <td>25%刻み</td>
+            </tr>
+            <tr>
+                <td>操作方法</td>
+                <td>
+                    - ズームイン: 「+」ボタン<br>
+                    - ズームアウト: 「−」ボタン
+                </td>
+            </tr>
+            <tr>
+                <td>表示</td>
+                <td>現在のズームレベルをパーセント表示（例: "100%"）</td>
+            </tr>
+            <tr>
+                <td>影響</td>
+                <td>
+                    - タスクバーの幅<br>
+                    - 日付列の幅<br>
+                    - ガントチャート全体の横幅
+                </td>
+            </tr>
+            <tr>
+                <td>計算式</td>
+                <td>pixelPerDay = (30 × zoomLevel / 100) / unitDays</td>
+            </tr>
+        </table>
+
+        <h4>3.3.3 月送り機能</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>操作</td>
+                <td>
+                    - 「◀ 前月」ボタン: 1ヶ月前に移動<br>
+                    - 「次月 ▶」ボタン: 1ヶ月後に移動
+                </td>
+            </tr>
+            <tr>
+                <td>表示</td>
+                <td>現在の年月を表示（例: "2026年2月"）</td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>
+                    currentDateを更新し、ガントチャートを再描画<br>
+                    表示範囲は常に12ヶ月分
+                </td>
+            </tr>
+        </table>
+
+        <h4>3.3.4 タスク一覧の表示/非表示</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>操作</td>
+                <td>「タスク非表示/タスク表示」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>表示状態</td>
+                <td>
+                    - ON: 工程ヘッダーとすべてのタスク行を表示<br>
+                    - OFF: 工程ヘッダーのみ表示（タスク行は非表示）
+                </td>
+            </tr>
+            <tr>
+                <td>ボタン表示</td>
+                <td>
+                    - ON時: "▼ タスク非表示"<br>
+                    - OFF時: "▶ タスク表示"
+                </td>
+            </tr>
+            <tr>
+                <td>ガントチャート</td>
+                <td>
+                    - ON時: タスクバーを個別に表示<br>
+                    - OFF時: 工程全体の期間を1本のバーで表示
+                </td>
+            </tr>
+        </table>
+
+        <h4>3.3.5 行の高さ同期</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>目的</td>
+                <td>タスクリストとガントチャートの行の高さを一致させる</td>
+            </tr>
+            <tr>
+                <td>実行タイミング</td>
+                <td>render()メソッド実行後にrequestAnimationFrameで実行</td>
+            </tr>
+            <tr>
+                <td>計測対象</td>
+                <td>タスクリスト側のDOM要素（.workpackage-header, .task-item）</td>
+            </tr>
+            <tr>
+                <td>適用対象</td>
+                <td>ガントチャート側の.gantt-row要素</td>
+            </tr>
+            <tr>
+                <td>処理</td>
+                <td>offsetHeightを取得し、対応する行の高さを設定</td>
+            </tr>
+        </table>
+
+        <h4>3.3.6 スクロール同期</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>対象</td>
+                <td>
+                    - ガントヘッダー（日付列）<br>
+                    - ガントコンテンツ（タスクバー）
+                </td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>ガントコンテンツの横スクロールに合わせてヘッダーも同期スクロール</td>
+            </tr>
+            <tr>
+                <td>実装</td>
+                <td>ganttContentのscrollイベントでheaderのscrollLeftを更新</td>
+            </tr>
+        </table>
+
+        <h3>3.4 データ永続化機能</h3>
+
+        <h4>3.4.1 データ保存</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>保存先</td>
+                <td>ブラウザのLocalStorage</td>
+            </tr>
+            <tr>
+                <td>保存タイミング</td>
+                <td>
+                    - 工程の追加/削除/編集時<br>
+                    - タスクの追加/削除/編集時<br>
+                    - タスクバーのドラッグ&ドロップ時<br>
+                    - タスクの移動時
+                </td>
+            </tr>
+            <tr>
+                <td>保存キー</td>
+                <td>'ganttData'</td>
+            </tr>
+            <tr>
+                <td>データ形式</td>
+                <td>JSON文字列（Date型はISO 8601形式に変換）</td>
+            </tr>
+        </table>
+
+        <h4>3.4.2 データ読込</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>読込タイミング</td>
+                <td>アプリケーション初期化時（init()メソッド内）</td>
+            </tr>
+            <tr>
+                <td>読込キー</td>
+                <td>'ganttData'</td>
+            </tr>
+            <tr>
+                <td>データ復元</td>
+                <td>ISO 8601文字列をDateオブジェクトに変換</td>
+            </tr>
+            <tr>
+                <td>データ不在時</td>
+                <td>デフォルトデータを使用（4つの工程と各2つのタスク）</td>
+            </tr>
+        </table>
+
+        <h4>3.4.3 リセット機能</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>「リセット」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>確認ダイアログ</td>
+                <td>
+                    日本語: "すべてのデータをリセットしてもいいですか？"<br>
+                    英語: "Reset all data?"
+                </td>
+            </tr>
+            <tr>
+                <td>動作</td>
+                <td>
+                    1. LocalStorageから'ganttData'を削除<br>
+                    2. デフォルトデータを再読込<br>
+                    3. 画面を再描画
+                </td>
+            </tr>
+        </table>
+
+        <h3>3.5 Excelエクスポート機能</h3>
+
+        <h4>3.5.1 エクスポートの概要</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>「エクセルにエクスポート」ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>出力形式</td>
+                <td>XLSX形式（Excel 2007以降）</td>
+            </tr>
+            <tr>
+                <td>ファイル名</td>
+                <td>gantt_chart_YYYY-MM-DD.xlsx（日付は実行日）</td>
+            </tr>
+            <tr>
+                <td>ライブラリ</td>
+                <td>ExcelJS + FileSaver.js</td>
+            </tr>
+        </table>
+
+        <h4>3.5.2 エクスポートデータ構造</h4>
+        <table>
+            <tr>
+                <th>行</th>
+                <th>内容</th>
+                <th>スタイル</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>年月ヘッダー（例: "2026/2"）</td>
+                <td>
+                    - グレー背景（#CCCCCC）<br>
+                    - 太字<br>
+                    - 中央揃え<br>
+                    - 同一月のセルを結合
+                </td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>
+                    - A列: "工程" / "WP"<br>
+                    - B列: "タスク" / "Task"<br>
+                    - C列以降: 日（1-31）
+                </td>
+                <td>
+                    - 薄いグレー背景（#EEEEEE）<br>
+                    - 太字<br>
+                    - 中央揃え
+                </td>
+            </tr>
+            <tr>
+                <td>3以降</td>
+                <td>
+                    - A列: 工程名（最初のタスクのみ）<br>
+                    - B列: タスク名<br>
+                    - C列以降: タスク期間内のセルに背景色
+                </td>
+                <td>
+                    - タスク期間セル: 工程ごとに異なる色<br>
+                    - セル値: 空文字列<br>
+                    - すべてのセルに薄い罫線
+                </td>
+            </tr>
+        </table>
+
+        <h4>3.5.3 列幅設定</h4>
+        <table>
+            <tr>
+                <th>列</th>
+                <th>幅</th>
+            </tr>
+            <tr>
+                <td>A列（工程名）</td>
+                <td>15文字</td>
+            </tr>
+            <tr>
+                <td>B列（タスク名）</td>
+                <td>25文字</td>
+            </tr>
+            <tr>
+                <td>C列以降（日付）</td>
+                <td>3文字</td>
+            </tr>
+        </table>
+
+        <h4>3.5.4 カラーパレット</h4>
+        <p>工程ごとに以下の8色を循環して割り当て：</p>
+        <pre><code>1. #4472C4 (青)
+2. #ED7D31 (オレンジ)
+3. #A5A5A5 (グレー)
+4. #FFC000 (黄色)
+5. #5B9BD5 (明るい青)
+6. #70AD47 (緑)
+7. #9E480E (茶色)
+8. #636363 (濃いグレー)</code></pre>
+
+        <h4>3.5.5 エクスポート範囲</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>期間</td>
+                <td>現在表示中の月から12ヶ月分</td>
+            </tr>
+            <tr>
+                <td>工程</td>
+                <td>すべての工程</td>
+            </tr>
+            <tr>
+                <td>タスク</td>
+                <td>すべてのタスク（表示/非表示状態に関わらず）</td>
+            </tr>
+        </table>
+
+        <h3>3.6 多言語対応機能</h3>
+
+        <h4>3.6.1 対応言語</h4>
+        <ul>
+            <li>日本語（ja）- デフォルト</li>
+            <li>英語（en）</li>
+        </ul>
+
+        <h4>3.6.2 言語切替</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>トリガー</td>
+                <td>言語切替ボタンのクリック</td>
+            </tr>
+            <tr>
+                <td>ボタン表示</td>
+                <td>
+                    - 日本語表示中: "English"<br>
+                    - 英語表示中: "日本語"
+                </td>
+            </tr>
+            <tr>
+                <td>保存</td>
+                <td>LocalStorageに'ganttLanguage'キーで保存</td>
+            </tr>
+            <tr>
+                <td>読込</td>
+                <td>アプリケーション初期化時に復元</td>
+            </tr>
+            <tr>
+                <td>影響範囲</td>
+                <td>
+                    - すべてのボタンテキスト<br>
+                    - 確認ダイアログメッセージ<br>
+                    - エクスポートファイルのヘッダー
+                </td>
+            </tr>
+        </table>
+
+        <h4>3.6.3 翻訳対象一覧</h4>
+        <table>
+            <tr>
+                <th>キー</th>
+                <th>日本語</th>
+                <th>英語</th>
+            </tr>
+            <tr>
+                <td>title</td>
+                <td>Groops</td>
+                <td>Groops</td>
+            </tr>
+            <tr>
+                <td>addTask</td>
+                <td>工程を追加</td>
+                <td>Add Work Package</td>
+            </tr>
+            <tr>
+                <td>addTaskMode</td>
+                <td>タスクを追加</td>
+                <td>Add Task</td>
+            </tr>
+            <tr>
+                <td>addTaskModeActive</td>
+                <td>タスク追加モード（クリックで追加）</td>
+                <td>Add Task Mode (Click to add)</td>
+            </tr>
+            <tr>
+                <td>tasksHide</td>
+                <td>▼ タスク非表示</td>
+                <td>▼ Hide Tasks</td>
+            </tr>
+            <tr>
+                <td>tasksShow</td>
+                <td>▶ タスク表示</td>
+                <td>▶ Show Tasks</td>
+            </tr>
+            <tr>
+                <td>reset</td>
+                <td>リセット</td>
+                <td>Reset</td>
+            </tr>
+            <tr>
+                <td>prevMonth</td>
+                <td>◀ 前月</td>
+                <td>◀ Prev</td>
+            </tr>
+            <tr>
+                <td>nextMonth</td>
+                <td>次月 ▶</td>
+                <td>Next ▶</td>
+            </tr>
+            <tr>
+                <td>workPackages</td>
+                <td>工程</td>
+                <td>Work Packages</td>
+            </tr>
+            <tr>
+                <td>addBtn</td>
+                <td>+</td>
+                <td>+</td>
+            </tr>
+            <tr>
+                <td>deleteBtn</td>
+                <td>削除</td>
+                <td>Delete</td>
+            </tr>
+            <tr>
+                <td>confirmReset</td>
+                <td>すべてのデータをリセットしてもいいですか？</td>
+                <td>Reset all data?</td>
+            </tr>
+            <tr>
+                <td>newWorkPackage</td>
+                <td>新しい工程</td>
+                <td>New Work Package</td>
+            </tr>
+            <tr>
+                <td>newTask</td>
+                <td>新しいタスク</td>
+                <td>New Task</td>
+            </tr>
+            <tr>
+                <td>englishLabel</td>
+                <td>English</td>
+                <td>日本語</td>
+            </tr>
+            <tr>
+                <td>unitDay</td>
+                <td>日</td>
+                <td>Day</td>
+            </tr>
+            <tr>
+                <td>unitWeek</td>
+                <td>週</td>
+                <td>Week</td>
+            </tr>
+            <tr>
+                <td>unitMonth</td>
+                <td>月</td>
+                <td>Month</td>
+            </tr>
+            <tr>
+                <td>exportToExcel</td>
+                <td>エクセルにエクスポート</td>
+                <td>Export to Excel</td>
+            </tr>
+        </table>
+
+        <h2>4. UI/UX仕様</h2>
+
+        <h3>4.1 レイアウト構造</h3>
+        <pre><code>┌─────────────────────────────────────────────┐
+│ Header                                      │
+│  ┌────────┐ ┌──────────────────────────┐  │
+│  │  Logo  │ │  Controls (Buttons)      │  │
+│  └────────┘ └──────────────────────────┘  │
+├─────────────────────────────────────────────┤
+│ Main Content                                │
+│ ┌──────────┬────────────────────────────┐ │
+│ │          │ Gantt Header (Dates)       │ │
+│ │ Sidebar  ├────────────────────────────┤ │
+│ │ (Tasks)  │ Gantt Content (Bars)       │ │
+│ │          │                             │ │
+│ └──────────┴────────────────────────────┘ │
+└─────────────────────────────────────────────┘</code></pre>
+
+        <h3>4.2 配色設計</h3>
+        <table>
+            <tr>
+                <th>要素</th>
+                <th>カラーコード</th>
+                <th>用途</th>
+            </tr>
+            <tr>
+                <td>プライマリブルー</td>
+                <td>#3498db</td>
+                <td>ボタン、ヘッダー、アクセント</td>
+            </tr>
+            <tr>
+                <td>ダークブルー</td>
+                <td>#2980b9</td>
+                <td>ボタンホバー、ロゴグラデーション</td>
+            </tr>
+            <tr>
+                <td>成功グリーン</td>
+                <td>#27ae60</td>
+                <td>タスク追加ボタン</td>
+            </tr>
+            <tr>
+                <td>警告オレンジ</td>
+                <td>#e67e22</td>
+                <td>タスク追加モード（アクティブ）</td>
+            </tr>
+            <tr>
+                <td>危険レッド</td>
+                <td>#e74c3c</td>
+                <td>リセットボタン</td>
+            </tr>
+            <tr>
+                <td>紫</td>
+                <td>#9b59b6</td>
+                <td>言語切替ボタン</td>
+            </tr>
+            <tr>
+                <td>インフォブルー</td>
+                <td>#17a2b8</td>
+                <td>エクスポートボタン</td>
+            </tr>
+            <tr>
+                <td>テキストダーク</td>
+                <td>#2c3e50</td>
+                <td>見出し、重要テキスト</td>
+            </tr>
+            <tr>
+                <td>背景グレー</td>
+                <td>#f5f5f5</td>
+                <td>ページ背景</td>
+            </tr>
+            <tr>
+                <td>ボーダーグレー</td>
+                <td>#e0e0e0</td>
+                <td>罫線</td>
+            </tr>
+        </table>
+
+        <h3>4.3 タスクバーの色設計</h3>
+        <table>
+            <tr>
+                <th>状態</th>
+                <th>背景色</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>通常</td>
+                <td>#4CAF50</td>
+                <td>緑色（完了可能）</td>
+            </tr>
+            <tr>
+                <td>ホバー</td>
+                <td>#45a049</td>
+                <td>少し暗い緑</td>
+            </tr>
+            <tr>
+                <td>編集モード</td>
+                <td>#66BB6A</td>
+                <td>明るい緑</td>
+            </tr>
+            <tr>
+                <td>ドラッグ中</td>
+                <td>opacity: 0.6</td>
+                <td>半透明</td>
+            </tr>
+        </table>
+
+        <h3>4.4 ボタン設計</h3>
+
+        <h4>4.4.1 サイズバリエーション</h4>
+        <table>
+            <tr>
+                <th>クラス</th>
+                <th>パディング</th>
+                <th>フォントサイズ</th>
+                <th>用途</th>
+            </tr>
+            <tr>
+                <td>.btn</td>
+                <td>8px 16px</td>
+                <td>14px</td>
+                <td>標準ボタン</td>
+            </tr>
+            <tr>
+                <td>.btn-sm</td>
+                <td>5px 10px</td>
+                <td>12px</td>
+                <td>ズーム、単位切替ボタン</td>
+            </tr>
+        </table>
+
+        <h4>4.4.2 ボタン状態</h4>
+        <table>
+            <tr>
+                <th>状態</th>
+                <th>視覚効果</th>
+            </tr>
+            <tr>
+                <td>通常</td>
+                <td>各テーマカラー背景</td>
+            </tr>
+            <tr>
+                <td>ホバー</td>
+                <td>背景色を暗く、cursor: pointer</td>
+            </tr>
+            <tr>
+                <td>アクティブ(.btn-active)</td>
+                <td>薄い緑背景、影付き</td>
+            </tr>
+            <tr>
+                <td>アクティブモード(.btn-active-mode)</td>
+                <td>オレンジ背景、パルスアニメーション</td>
+            </tr>
+        </table>
+
+        <h3>4.5 アニメーション</h3>
+
+        <h4>4.5.1 パルスアニメーション</h4>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>値</th>
+            </tr>
+            <tr>
+                <td>対象</td>
+                <td>.btn-active-mode（タスク追加モード）</td>
+            </tr>
+            <tr>
+                <td>継続時間</td>
+                <td>1.5秒</td>
+            </tr>
+            <tr>
+                <td>繰り返し</td>
+                <td>無限</td>
+            </tr>
+            <tr>
+                <td>効果</td>
+                <td>透明度 1.0 ⇔ 0.7</td>
+            </tr>
+        </table>
+
+        <h4>4.5.2 ホバーエフェクト</h4>
+        <ul>
+            <li>ボタン: 背景色変更（0.3秒トランジション）</li>
+            <li>ロゴ: 拡大（transform: scale(1.05)、0.3秒）</li>
+            <li>タスクバー: 背景色変更</li>
+        </ul>
+
+        <h3>4.6 レスポンシブ設計</h3>
+        <div class="note">
+            <strong>注意:</strong> 現行バージョンではレスポンシブ対応は最小限。<br>
+            推奨画面幅: 1200px以上
+        </div>
+
+        <h2>5. 実装詳細</h2>
+
+        <h3>5.1 クラス構造</h3>
+
+        <h4>5.1.1 GanttChartクラス</h4>
+        <p>単一のクラスでアプリケーション全体を管理（シングルトンパターン）</p>
+
+        <h4>5.1.2 主要プロパティ</h4>
+        <table>
+            <tr>
+                <th>プロパティ名</th>
+                <th>型</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>workPackages</td>
+                <td>Array</td>
+                <td>すべての工程データ</td>
+            </tr>
+            <tr>
+                <td>currentDate</td>
+                <td>Date</td>
+                <td>表示基準日</td>
+            </tr>
+            <tr>
+                <td>dragData</td>
+                <td>Object/null</td>
+                <td>タスクバーのドラッグ情報</td>
+            </tr>
+            <tr>
+                <td>draggedWorkPackageId</td>
+                <td>Number/null</td>
+                <td>ドラッグ中の工程ID</td>
+            </tr>
+            <tr>
+                <td>draggedTaskId</td>
+                <td>Number/null</td>
+                <td>ドラッグ中のタスクID</td>
+            </tr>
+            <tr>
+                <td>draggedTaskSourceWpId</td>
+                <td>Number/null</td>
+                <td>タスク移動元の工程ID</td>
+            </tr>
+            <tr>
+                <td>translations</td>
+                <td>Object</td>
+                <td>多言語翻訳データ</td>
+            </tr>
+        </table>
+
+        <h4>5.1.3 主要メソッド</h4>
+        <table>
+            <tr>
+                <th>メソッド名</th>
+                <th>引数</th>
+                <th>戻り値</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>init()</td>
+                <td>なし</td>
+                <td>void</td>
+                <td>アプリケーション初期化</td>
+            </tr>
+            <tr>
+                <td>render()</td>
+                <td>なし</td>
+                <td>void</td>
+                <td>UI全体を再描画</td>
+            </tr>
+            <tr>
+                <td>saveData()</td>
+                <td>なし</td>
+                <td>void</td>
+                <td>LocalStorageに保存</td>
+            </tr>
+            <tr>
+                <td>loadData()</td>
+                <td>なし</td>
+                <td>void</td>
+                <td>LocalStorageから読込</td>
+            </tr>
+            <tr>
+                <td>addWorkPackage()</td>
+                <td>なし</td>
+                <td>void</td>
+                <td>工程を追加</td>
+            </tr>
+            <tr>
+                <td>deleteWorkPackage(wpId)</td>
+                <td>Number</td>
+                <td>void</td>
+                <td>工程を削除</td>
+            </tr>
+            <tr>
+                <td>addTask(wpId)</td>
+                <td>Number</td>
+                <td>void</td>
+                <td>タスクを追加</td>
+            </tr>
+            <tr>
+                <td>deleteTask(wpId, taskId)</td>
+                <td>Number, Number</td>
+                <td>void</td>
+                <td>タスクを削除</td>
+            </tr>
+            <tr>
+                <td>onMouseDown(e)</td>
+                <td>MouseEvent</td>
+                <td>void</td>
+                <td>マウス押下処理</td>
+            </tr>
+            <tr>
+                <td>onMouseMove(e)</td>
+                <td>MouseEvent</td>
+                <td>void</td>
+                <td>マウス移動処理</td>
+            </tr>
+            <tr>
+                <td>onMouseUp(e)</td>
+                <td>MouseEvent</td>
+                <td>void</td>
+                <td>マウス離し処理</td>
+            </tr>
+            <tr>
+                <td>exportToExcel()</td>
+                <td>なし</td>
+                <td>Promise</td>
+                <td>Excelエクスポート（非同期）</td>
+            </tr>
+        </table>
+
+        <h3>5.2 DOMイベント処理</h3>
+
+        <h4>5.2.1 イベントリスナー登録</h4>
+        <p>setupEventListeners()メソッドで一括登録</p>
+
+        <h4>5.2.2 ドラッグ&ドロップ実装</h4>
+        <table>
+            <tr>
+                <th>イベント</th>
+                <th>処理内容</th>
+            </tr>
+            <tr>
+                <td>mousedown</td>
+                <td>
+                    - ドラッグ対象の判定<br>
+                    - 初期位置の記録<br>
+                    - dragData/draggedXXIdの設定
+                </td>
+            </tr>
+            <tr>
+                <td>mousemove</td>
+                <td>
+                    - ドラッグ状態の確認<br>
+                    - 移動量の計算<br>
+                    - タスクバーの位置/サイズ更新（仮）
+                </td>
+            </tr>
+            <tr>
+                <td>mouseup</td>
+                <td>
+                    - 最終位置の確定<br>
+                    - データの更新<br>
+                    - dragDataのクリア<br>
+                    - 再描画
+                </td>
+            </tr>
+        </table>
+
+        <h4>5.2.3 インライン編集実装</h4>
+        <table>
+            <tr>
+                <th>イベント</th>
+                <th>処理内容</th>
+            </tr>
+            <tr>
+                <td>dblclick</td>
+                <td>
+                    - テキスト要素をinput要素に置換<br>
+                    - 現在の値を設定<br>
+                    - フォーカス
+                </td>
+            </tr>
+            <tr>
+                <td>keydown (Enter)</td>
+                <td>
+                    - 入力値を取得<br>
+                    - データ更新<br>
+                    - 保存・再描画
+                </td>
+            </tr>
+            <tr>
+                <td>keydown (Escape)</td>
+                <td>
+                    - 変更を破棄<br>
+                    - 再描画
+                </td>
+            </tr>
+            <tr>
+                <td>blur</td>
+                <td>
+                    - 入力値を取得<br>
+                    - データ更新<br>
+                    - 保存・再描画
+                </td>
+            </tr>
+        </table>
+
+        <h3>5.3 描画ロジック</h3>
+
+        <h4>5.3.1 render()メソッドフロー</h4>
+        <pre><code>1. updateUILanguage() - UI言語の更新
+2. renderHeader() - 日付ヘッダーの描画
+3. renderTasks() - タスクリストの描画
+4. renderGantt() - ガントチャートの描画
+5. requestAnimationFrame(() => syncRowHeights()) - 行高さ同期</code></pre>
+
+        <h4>5.3.2 renderHeader()詳細</h4>
+        <pre><code>1. 日付ヘッダーのコンテナをクリア
+2. 表示期間の計算（monthsInView分）
+3. 表示単位に応じた列数の計算
+4. 各列のDOM要素生成
+   - 上段: 月または年
+   - 下段: 日/週/月
+5. 幅の設定（pixelPerDay × unitDays）
+6. DOMに追加</code></pre>
+
+        <h4>5.3.3 renderTasks()詳細</h4>
+        <pre><code>1. タスクリストのコンテナをクリア
+2. showTasksフラグに応じて分岐
+   【showTasks = true の場合】
+   - 各工程について:
+     - 工程ヘッダーを生成
+     - 各タスク行を生成
+     - ドラッグ&ドロップイベント設定
+   【showTasks = false の場合】
+   - 各工程について:
+     - 工程ヘッダーのみ生成
+3. DOMに追加</code></pre>
+
+        <h4>5.3.4 renderGantt()詳細</h4>
+        <pre><code>1. ガントコンテンツのコンテナをクリア
+2. showTasksフラグに応じて分岐
+   【showTasks = true の場合】
+   - 各工程について:
+     - 工程ヘッダー行を生成（空）
+     - 各タスクについて:
+       - タスク行を生成
+       - タスクバーを配置
+       - 位置とサイズを計算
+       - ドラッグイベント設定
+   【showTasks = false の場合】
+   - 各工程について:
+     - 工程全体の期間を1本のバーで表示
+3. DOMに追加</code></pre>
+
+        <h3>5.4 計算ロジック</h3>
+
+        <h4>5.4.1 タスクバーの位置計算</h4>
+        <pre><code>// 開始位置（左端） = 表示開始日からの経過日数 × 1日あたりのピクセル数
+const startOffset = (taskStartDate - displayStartDate) / (1000 * 60 * 60 * 24);
+const left = startOffset * pixelPerDay;
+
+// 幅 = 期間 × 1日あたりのピクセル数
+const width = task.duration * pixelPerDay;</code></pre>
+
+        <h4>5.4.2 ドラッグ時の日数計算</h4>
+        <pre><code>// マウスの移動量（ピクセル）
+const deltaX = currentMouseX - initialMouseX;
+
+// 日数に変換（四捨五入）
+const daysMoved = Math.round(deltaX / pixelPerDay);</code></pre>
+
+        <h4>5.4.3 日付計算</h4>
+        <pre><code>// 新しい開始日
+const newStartDate = new Date(originalStartDate);
+newStartDate.setDate(newStartDate.getDate() + daysMoved);
+
+// 終了日
+const endDate = new Date(startDate);
+endDate.setDate(endDate.getDate() + duration - 1);</code></pre>
+
+        <h2>6. デフォルトデータ</h2>
+
+        <h3>6.1 初期工程・タスク</h3>
+        <pre><code>[
+  {
+    id: 1,
+    name: "企画",
+    tasks: [
+      { id: 101, name: "プロジェクト計画", startDate: 2026-02-01, duration: 3 },
+      { id: 102, name: "要件定義", startDate: 2026-02-05, duration: 5 }
+    ]
+  },
+  {
+    id: 2,
+    name: "設計",
+    tasks: [
+      { id: 201, name: "基本設計", startDate: 2026-02-10, duration: 5 },
+      { id: 202, name: "詳細設計", startDate: 2026-02-16, duration: 5 }
+    ]
+  },
+  {
+    id: 3,
+    name: "開発",
+    tasks: [
+      { id: 301, name: "バックエンド開発", startDate: 2026-02-21, duration: 10 },
+      { id: 302, name: "フロントエンド開発", startDate: 2026-02-22, duration: 10 }
+    ]
+  },
+  {
+    id: 4,
+    name: "テスト",
+    tasks: [
+      { id: 401, name: "単体テスト", startDate: 2026-03-03, duration: 3 },
+      { id: 402, name: "統合テスト", startDate: 2026-03-07, duration: 3 }
+    ]
+  }
+]</code></pre>
+
+        <h2>7. 制約・制限事項</h2>
+
+        <h3>7.1 データ制約</h3>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>制約</th>
+            </tr>
+            <tr>
+                <td>工程の最大数</td>
+                <td>10個</td>
+            </tr>
+            <tr>
+                <td>タスクの最小数（工程あたり）</td>
+                <td>1個</td>
+            </tr>
+            <tr>
+                <td>タスクの最小期間</td>
+                <td>1日</td>
+            </tr>
+            <tr>
+                <td>表示期間</td>
+                <td>12ヶ月（固定）</td>
+            </tr>
+        </table>
+
+        <h3>7.2 技術的制約</h3>
+        <ul>
+            <li>LocalStorageの容量制限（通常5-10MB）</li>
+            <li>ブラウザ依存（モダンブラウザのみ対応）</li>
+            <li>JavaScriptが無効な環境では動作不可</li>
+            <li>オフライン時はExcelエクスポート不可（CDNライブラリ依存）</li>
+        </ul>
+
+        <h3>7.3 既知の制限</h3>
+        <ul>
+            <li>モバイル対応は限定的</li>
+            <li>印刷機能なし</li>
+            <li>タスクの依存関係機能なし</li>
+            <li>マイルストーン機能なし</li>
+            <li>複数ユーザーでの共有・同期機能なし</li>
+            <li>バージョン管理・履歴機能なし</li>
+        </ul>
+
+        <h2>8. 外部依存ライブラリ</h2>
+
+        <h3>8.1 ExcelJS</h3>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>バージョン</td>
+                <td>4.3.0</td>
+            </tr>
+            <tr>
+                <td>読込元</td>
+                <td>https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js</td>
+            </tr>
+            <tr>
+                <td>用途</td>
+                <td>Excelファイルの生成（スタイル含む）</td>
+            </tr>
+            <tr>
+                <td>ライセンス</td>
+                <td>MIT</td>
+            </tr>
+        </table>
+
+        <h3>8.2 FileSaver.js</h3>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>詳細</th>
+            </tr>
+            <tr>
+                <td>バージョン</td>
+                <td>2.0.5</td>
+            </tr>
+            <tr>
+                <td>読込元</td>
+                <td>https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js</td>
+            </tr>
+            <tr>
+                <td>用途</td>
+                <td>ブラウザでのファイル保存</td>
+            </tr>
+            <tr>
+                <td>ライセンス</td>
+                <td>MIT</td>
+            </tr>
+        </table>
+
+        <h2>9. ファイル構成</h2>
+
+        <h3>9.1 プロジェクト構造</h3>
+        <pre><code>Groops/
+├── index.html              # メインHTMLファイル
+├── app.js                  # JavaScriptメインロジック
+├── styles.css              # スタイルシート
+├── logo.svg                # アプリケーションロゴ
+└── README.md               # プロジェクト説明</code></pre>
+
+        <h3>9.2 各ファイルの役割</h3>
+        <table>
+            <tr>
+                <th>ファイル名</th>
+                <th>行数（概算）</th>
+                <th>主な内容</th>
+            </tr>
+            <tr>
+                <td>index.html</td>
+                <td>約60行</td>
+                <td>
+                    - DOCTYPE宣言<br>
+                    - 外部ライブラリの読込<br>
+                    - 基本DOM構造<br>
+                    - ボタン配置
+                </td>
+            </tr>
+            <tr>
+                <td>app.js</td>
+                <td>約1400行</td>
+                <td>
+                    - GanttChartクラス定義<br>
+                    - すべてのビジネスロジック<br>
+                    - イベントハンドラ<br>
+                    - データ管理<br>
+                    - 描画ロジック<br>
+                    - エクスポート機能
+                </td>
+            </tr>
+            <tr>
+                <td>styles.css</td>
+                <td>約550行</td>
+                <td>
+                    - レイアウトスタイル<br>
+                    - カラーテーマ<br>
+                    - アニメーション<br>
+                    - レスポンシブ設定
+                </td>
+            </tr>
+            <tr>
+                <td>logo.svg</td>
+                <td>約30行</td>
+                <td>
+                    - ロゴ画像（SVG形式）<br>
+                    - グラデーション定義
+                </td>
+            </tr>
+        </table>
+
+        <h2>10. 将来の拡張候補</h2>
+
+        <div class="feature-box">
+            <h3>推奨される機能追加</h3>
+            <ul>
+                <li><strong>タスク依存関係:</strong> 先行タスク・後続タスクの設定</li>
+                <li><strong>クリティカルパス:</strong> 自動計算と強調表示</li>
+                <li><strong>マイルストーン:</strong> 重要なイベントの設定</li>
+                <li><strong>担当者管理:</strong> タスクごとに担当者を割当</li>
+                <li><strong>進捗率:</strong> タスクの完了パーセンテージ</li>
+                <li><strong>カスタムカラー:</strong> 工程/タスクごとの色設定</li>
+                <li><strong>フィルタ機能:</strong> 工程・日付による絞り込み</li>
+                <li><strong>検索機能:</strong> タスク名での検索</li>
+                <li><strong>印刷最適化:</strong> ブラウザ印刷時の最適化</li>
+                <li><strong>CSV/JSON エクスポート:</strong> 複数のエクスポート形式</li>
+                <li><strong>インポート機能:</strong> 外部データの取り込み</li>
+                <li><strong>データバックアップ:</strong> 自動バックアップ機能</li>
+                <li><strong>複数プロジェクト:</strong> プロジェクトの切り替え</li>
+                <li><strong>クラウド同期:</strong> オンラインストレージとの連携</li>
+                <li><strong>テーマ切替:</strong> ダークモード等</li>
+                <li><strong>キーボードショートカット:</strong> 操作の高速化</li>
+            </ul>
+        </div>
+
+        <h2>11. テスト項目</h2>
+
+        <h3>11.1 機能テスト</h3>
+        <table>
+            <tr>
+                <th>No.</th>
+                <th>テスト項目</th>
+                <th>期待結果</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>工程の追加</td>
+                <td>新しい工程が末尾に追加される</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>工程の削除</td>
+                <td>工程とすべてのタスクが削除される</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>工程名の編集</td>
+                <td>ダブルクリックで編集可能、Enter/blurで確定</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>タスクの追加（ボタン）</td>
+                <td>新しいタスクが工程内に追加される</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>タスクの追加（クリック）</td>
+                <td>クリックした日付でタスクが作成される</td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>タスクの削除</td>
+                <td>タスクが削除される（最後の1つは削除不可）</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>タスク名の編集</td>
+                <td>ダブルクリックで編集可能、Enter/blurで確定</td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>タスクバーのドラッグ</td>
+                <td>開始日が変更される（期間は保持）</td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>タスクバーのリサイズ（右端）</td>
+                <td>期間が変更される（開始日は保持）</td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>タスクバーのリサイズ（左端）</td>
+                <td>開始日と期間が変更される（終了日は保持）</td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>タスクの工程間移動</td>
+                <td>タスクが他の工程に移動する</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>タスクの順序変更</td>
+                <td>同一工程内でタスクの順序が変わる</td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>ズームイン/アウト</td>
+                <td>25%-400%の範囲でズームできる</td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>表示単位切替</td>
+                <td>日/週/月で表示が切り替わる</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>月送り</td>
+                <td>表示範囲が前後1ヶ月移動する</td>
+            </tr>
+            <tr>
+                <td>16</td>
+                <td>タスク表示/非表示</td>
+                <td>タスク行の表示状態が切り替わる</td>
+            </tr>
+            <tr>
+                <td>17</td>
+                <td>言語切替</td>
+                <td>すべてのUIテキストが切り替わる</td>
+            </tr>
+            <tr>
+                <td>18</td>
+                <td>Excelエクスポート</td>
+                <td>XLSXファイルがダウンロードされる</td>
+            </tr>
+            <tr>
+                <td>19</td>
+                <td>リセット</td>
+                <td>確認後、デフォルトデータに戻る</td>
+            </tr>
+            <tr>
+                <td>20</td>
+                <td>データ永続化</td>
+                <td>リロード後もデータが保持される</td>
+            </tr>
+        </table>
+
+        <h3>11.2 ブラウザ互換性テスト</h3>
+        <table>
+            <tr>
+                <th>ブラウザ</th>
+                <th>推奨バージョン</th>
+                <th>対応状況</th>
+            </tr>
+            <tr>
+                <td>Google Chrome</td>
+                <td>最新版</td>
+                <td>完全対応</td>
+            </tr>
+            <tr>
+                <td>Mozilla Firefox</td>
+                <td>最新版</td>
+                <td>完全対応</td>
+            </tr>
+            <tr>
+                <td>Microsoft Edge</td>
+                <td>最新版</td>
+                <td>完全対応</td>
+            </tr>
+            <tr>
+                <td>Safari</td>
+                <td>14.0以降</td>
+                <td>ほぼ対応</td>
+            </tr>
+            <tr>
+                <td>Internet Explorer</td>
+                <td>-</td>
+                <td>非対応</td>
+            </tr>
+        </table>
+
+        <h2>12. パフォーマンス要件</h2>
+
+        <h3>12.1 推奨動作環境</h3>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>推奨値</th>
+            </tr>
+            <tr>
+                <td>画面解像度</td>
+                <td>1920×1080以上</td>
+            </tr>
+            <tr>
+                <td>画面幅</td>
+                <td>1200px以上</td>
+            </tr>
+            <tr>
+                <td>メモリ</td>
+                <td>4GB以上</td>
+            </tr>
+            <tr>
+                <td>ネットワーク</td>
+                <td>初回読込時のみ必要（CDNライブラリ取得）</td>
+            </tr>
+        </table>
+
+        <h3>12.2 パフォーマンス目標</h3>
+        <table>
+            <tr>
+                <th>操作</th>
+                <th>目標レスポンスタイム</th>
+            </tr>
+            <tr>
+                <td>初期読込</td>
+                <td>2秒以内</td>
+            </tr>
+            <tr>
+                <td>工程/タスク追加</td>
+                <td>100ms以内</td>
+            </tr>
+            <tr>
+                <td>ドラッグ&ドロップ</td>
+                <td>60fps（約16ms/フレーム）</td>
+            </tr>
+            <tr>
+                <td>表示切替</td>
+                <td>200ms以内</td>
+            </tr>
+            <tr>
+                <td>Excelエクスポート</td>
+                <td>3秒以内</td>
+            </tr>
+        </table>
+
+        <h2>13. セキュリティ考慮事項</h2>
+
+        <h3>13.1 データ保護</h3>
+        <ul>
+            <li>すべてのデータはクライアント側（LocalStorage）のみに保存</li>
+            <li>サーバーへのデータ送信なし</li>
+            <li>個人情報を含むデータの入力は非推奨</li>
+        </ul>
+
+        <h3>13.2 入力値検証</h3>
+        <ul>
+            <li>工程名・タスク名: 空文字列チェック</li>
+            <li>タスク期間: 最小1日の制約</li>
+            <li>工程数: 最大10個の制約</li>
+        </ul>
+
+        <h3>13.3 XSS対策</h3>
+        <ul>
+            <li>textContentを使用（innerHTMLは不使用）</li>
+            <li>ユーザー入力をそのままHTMLとして解釈しない</li>
+        </ul>
+
+        <div class="important">
+            <strong>重要:</strong> 本アプリケーションは個人・小規模チーム向けのローカルツールです。機密情報や重要なプロジェクトデータの管理には、適切なバックアップとセキュリティ対策が施された専用システムの使用を推奨します。
+        </div>
+
+        <h2>14. まとめ</h2>
+
+        <p>本仕様書は、Groopsガントチャートシステムの完全な再構築を目的として作成されました。すべての機能、データ構造、UI/UX、実装詳細を網羅しており、この仕様に基づいて同等の機能を持つシステムを再実装することが可能です。</p>
+
+        <h3>重要なポイント</h3>
+        <ul>
+            <li>バニラJavaScriptのシングルクラス設計</li>
+            <li>LocalStorageによるシンプルなデータ永続化</li>
+            <li>直感的なドラッグ&ドロップ操作</li>
+            <li>ExcelJSによる高品質なエクスポート</li>
+            <li>日本語・英語の完全な多言語対応</li>
+        </ul>
+
+        <p style="margin-top: 40px; text-align: center; color: #7f8c8d;">
+            <strong>End of Document</strong><br>
+            Groops Gantt Chart System Specification v1.0
+        </p>
+    </div>
+
+    <script>
+        // ページ読込完了後に印刷ダイアログを表示するかの確認
+        window.addEventListener('load', function() {
+            // 自動的には表示しない（ユーザーがボタンをクリック）
+        });
+    </script>
+</body>
+</html>
